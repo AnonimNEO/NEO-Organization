@@ -126,8 +126,11 @@ document.getElementById("footer-container").innerHTML = `
                 <a href="https://github.com/AnonimNEO" title="GitHub" target="_blank">🄯</a>
                 <a href="https://codeberg./AnonimNEO" title="Codeberg" target="_blank">🄯</a>
                 <a href="https://t.me/Links_NEO_Organization" title="Telegram" target="_blank">TG️</a>
-                <a href="https://www.youtube.com/channel/UCZvOEU_IDRsfK5j-JoNAVWg" title="Youtube Departament K" target="_blank">Y</a>
-                <a href="mailto:neo.organization.official@gmail.com" title="Email">📧</a>
+                <a href="https://www.youtube.com/channel/UCZvOEU_IDRsfK5j-JoNAVWg" title="Youtube Departament K" target="_blank">YT</a>
+                <a href="https://matrix.to/#/@neoorganization:matrix.org" title="Matrix - @neoorganization:matrix.org">M</a>
+                <a href="https://camo.githubusercontent.com/d8969ff28adc565507e498ef8d939e102eb4a0cc0b9e3d1d34537db970e1da1a/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4c696e70686f6e652d7369703a616e6f6e696d6e656f407369702e6c696e70686f6e652e6f72672d4646373330303f7374796c653d666f722d7468652d6261646765" title="Linphone - sip:anonimneo@sip.linphone.org">L</a>
+                <a href="mailto:operawifi.mini.net.win.2000@gmail.com" title="Gmail">📧</a>
+                <a href="mailto:neo.organization.official@proton.me" title="Proton mail">📧</a>
             </div>
         </div>
     </footer>
