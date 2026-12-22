@@ -463,12 +463,13 @@ body.dark-theme .social-links a:hover {
     :root {
         --spacing-xl: 20px;
     }
-    
+
     .navbar {
-        flex-direction: column;
-        height: auto;
-        padding: var(--spacing-md) var(--spacing-sm);
-        gap: var(--spacing-sm);
+        position: relative;
+    }
+
+    .container {
+        margin-top: 0;
     }
 
     .navbar-left,
@@ -487,13 +488,18 @@ body.dark-theme .social-links a:hover {
         font-size: 22px;
     }
 
-    .container {
-        margin-top: 200px;
-    }
-
     .settings-dropdown {
         min-width: 200px;
         right: -50px;
+    }
+
+    .grid-item {
+        aspect-ratio: auto;
+    }
+
+    .grid-image {
+        height: auto;
+        object-fit: contain;
     }
 }
 
