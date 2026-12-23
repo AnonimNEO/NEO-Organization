@@ -11,7 +11,8 @@ function loadSettings() {
         theme: getCookie("theme") || "light",
         fontSize: parseInt(getCookie("fontSize") || "18"),
         fontFamily: getCookie("fontFamily") || "NimbusMonoPS",
-        autoScale: getCookie("autoScale") !== "false"
+        autoScale: getCookie("autoScale") !== "false",
+        glitch: getCookie("glitch") !== "false"
     };
 }
 
@@ -20,6 +21,7 @@ function saveSettings(settings) {
     setCookie("fontSize", settings.fontSize);
     setCookie("fontFamily", settings.fontFamily);
     setCookie("autoScale", settings.autoScale);
+    setCookie("glitch", settings.glitch);
 }
 
 function calculateAutoFontSize() {
@@ -33,6 +35,7 @@ function applySettings(settings) {
     document.body.style.fontFamily = `"${settings.fontFamily}", serif`;
     document.getElementById("font-size-value").textContent = fontSize;
     document.getElementById("font-size-slider").value = fontSize;
+    document.body.classList.toggle("no-glitch", !settings.glitch);
 }
 
 function loadNavbar(logoPath, indexPath) {
@@ -76,6 +79,12 @@ function loadNavbar(logoPath, indexPath) {
                                 <option value="Verdana">Verdana</option>
                             </select>
                         </div>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" id="glitch-checkbox" ${settings.glitch ? "checked" : ""} onchange="changeSetting('glitch', this.checked)">
+                                Глитч-эффекты
+                            </label>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -103,6 +112,8 @@ function changeSetting(type, value) {
     } else if (type === "autoScale") {
         settings.autoScale = value;
         document.getElementById("font-size-slider").disabled = value;
+    } else if (type === "glitch") {
+        settings.glitch = value;
     }
 
     saveSettings(settings);
@@ -143,3 +154,86 @@ document.addEventListener("click", (e) => {
         menu?.classList.remove("active");
     }
 });
+
+function playGlitchIntro(duration = 600) {
+    if (!loadSettings().glitch) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const imgs = [...document.querySelectorAll("img")];
+    if (!imgs.length) return;
+
+    const BANDS = 50;
+    const start = performance.now();
+    let lastTarget = -Infinity;
+    const bands = [];
+
+    imgs.forEach(img => {
+        const r = img.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+
+        for (let b = 0; b < BANDS; b++) {
+            const top = Math.random();
+            const h = 0.03 + Math.random() * 0.12;
+            const bottom = Math.max(0, 100 - (top + h) * 100);
+
+            const clone = img.cloneNode(true);
+            if (img.tagName === "IMG") clone.removeAttribute("class");
+            clone.removeAttribute("class");
+            clone.style.cssText = `
+                position: fixed;
+                left: ${r.left}px;
+                top: ${r.top}px;
+                width: ${r.width}px;
+                height: ${r.height}px;
+                object-fit: cover;
+                margin: 0;
+                max-width: none;
+                pointer-events: none;
+                z-index: 9999;
+                clip-path: inset(${top * 100}% 0 ${bottom}% 0);
+                display: none;
+            `;
+            document.body.appendChild(clone);
+
+            bands.push({
+                el: clone,
+                order: Math.random(),
+                colorBand: Math.random() < 0.4,
+                hue: Math.random() * 360,
+                target: 0,
+                current: 0
+            });
+        }
+    });
+
+    function frame(now) {
+        const t = (now - start) / duration;
+
+        if (t >= 1) {
+            bands.forEach(b => b.el.remove());
+            return;
+        }
+
+        const k = Math.pow(1 - t, 2.5);
+
+        if (now - lastTarget > 80) {
+            bands.forEach(b => b.target = (Math.random() - 0.5) * 150 * k);
+            lastTarget = now;
+        }
+
+        bands.forEach(b => {
+            const active = b.order < k;
+            b.current += (b.target - b.current) * 0.2;
+
+            b.el.style.display = active ? "block" : "none";
+            b.el.style.transform = `translateX(${b.current}px)`;
+            b.el.style.filter = b.colorBand && active
+                ? `hue-rotate(${b.hue * k}deg) saturate(${1 + 2 * k}) contrast(${1 + 0.3 * k})`
+                : "none";
+        });
+
+        requestAnimationFrame(frame);
+    }
+
+    requestAnimationFrame(frame);
+}

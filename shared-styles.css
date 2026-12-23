@@ -269,10 +269,53 @@ body.dark-theme .setting-item input[type="range"] {
     max-width: 100%;
 }
 
+@property --fill {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+}
+
+@keyframes ring-fill {
+    from { --fill: 0deg; }
+    to   { --fill: 360deg; }
+}
+
 .grid-item {
-    aspect-ratio: 1 / 1.3;
-    overflow: hidden;
-    transition: transform var(--transition-speed) ease;
+    transition: transform 0.3s ease;
+}
+
+.grid-item:hover::before {
+    opacity: 1;
+    animation: ring-fill 0.4s linear forwards;
+}
+
+.grid-item::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 2px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--transition-speed) ease;
+    background: conic-gradient(
+        from 0deg,
+        transparent calc(360deg - var(--fill)),
+        var(--ring-color) calc(360deg - var(--fill)) 360deg
+    );
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    mask:
+        linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(#000 0 0);
+}
+
+body.light-theme .grid-item {
+    --ring-color: #555;
+}
+
+body.dark-theme .grid-item {
+    --ring-color: #1e90ff;
 }
 
 .grid-item:hover {
@@ -310,8 +353,8 @@ body.dark-theme .setting-item input[type="range"] {
 
 .info-section {
     max-width: 1200px;
-    margin: var(--spacing-xl) auto;
-    padding: var(--spacing-lg);
+    margin: 0 auto var(--spacing-xl);
+    padding: 0 var(--spacing-lg) var(--spacing-lg);
 }
 
 .header-text {
@@ -458,6 +501,30 @@ body.dark-theme .social-links a:hover {
     border-color: #4da6ff;
 }
 
+@keyframes glitch-weak {
+    0%, 100% {
+        transform: none;
+        filter: none;
+    }
+    20% {
+        transform: translate(-1px, 0);
+        filter: drop-shadow(2px 0 rgba(255, 0, 80, 0.6)) drop-shadow(-2px 0 rgba(0, 255, 255, 0.6));
+    }
+    40% {
+        transform: translate(1px, -1px);
+    }
+    60% {
+        transform: translate(-1px, 1px);
+        filter: drop-shadow(-2px 0 rgba(255, 0, 80, 0.6)) drop-shadow(2px 0 rgba(0, 255, 255, 0.6));
+    }
+    80% {
+        transform: translate(1px, 0);
+    }
+}
+
+/*.grid-item:hover .grid-image {
+    animation: glitch-weak 0.5s steps(2) infinite;
+}*/
 
 @media (max-width: 600px) {
     :root {
