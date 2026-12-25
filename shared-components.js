@@ -1,3 +1,5 @@
+const isMobileDevice = window.matchMedia("(max-width: 600px), (pointer: coarse)").matches;
+
 function setCookie(name, value, days = 3650) {
     document.cookie = `${name}=${value};max-age=${days*24*60*60};path=/`;
 }
@@ -12,7 +14,9 @@ function loadSettings() {
         fontSize: parseInt(getCookie("fontSize") || "18"),
         fontFamily: getCookie("fontFamily") || "NimbusMonoPS",
         autoScale: getCookie("autoScale") !== "false",
-        glitch: getCookie("glitch") !== "false"
+        glitch: getCookie("glitch") !== null
+    ? getCookie("glitch") !== "false"
+    : !isMobileDevice
     };
 }
 
@@ -154,6 +158,11 @@ document.addEventListener("click", (e) => {
         menu?.classList.remove("active");
     }
 });
+
+function copyText(text) {
+  navigator.clipboard.writeText(text)
+    .then(() => alert(`Скопировано: "${text}"`));
+}
 
 function playGlitchIntro(duration = 600) {
     if (!loadSettings().glitch) return;
