@@ -1,2 +1,1 @@
-# NEO-Organization-Web-Site
-Официальный веб-сайт NEO Organization
+# Официальный веб-сайт NEO Organization
