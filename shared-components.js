@@ -1,4 +1,5 @@
 const isMobileDevice = window.matchMedia("(max-width: 600px), (pointer: coarse)").matches;
+const isWinterSeason = [11, 0, 1].includes(new Date().getMonth());
 
 function setCookie(name, value, days = 3650) {
     document.cookie = `${name}=${value};max-age=${days*24*60*60};path=/`;
@@ -15,8 +16,11 @@ function loadSettings() {
         fontFamily: getCookie("fontFamily") || "NimbusMonoPS",
         autoScale: getCookie("autoScale") !== "false",
         glitch: getCookie("glitch") !== null
-    ? getCookie("glitch") !== "false"
-    : !isMobileDevice
+            ? getCookie("glitch") !== "false"
+            : !isMobileDevice,
+        snow: getCookie("snow") !== null
+            ? getCookie("snow") !== "false"
+            : isWinterSeason
     };
 }
 
@@ -26,6 +30,7 @@ function saveSettings(settings) {
     setCookie("fontFamily", settings.fontFamily);
     setCookie("autoScale", settings.autoScale);
     setCookie("glitch", settings.glitch);
+    setCookie("snow", settings.snow);
 }
 
 function calculateAutoFontSize() {
@@ -40,6 +45,7 @@ function applySettings(settings) {
     document.getElementById("font-size-value").textContent = fontSize;
     document.getElementById("font-size-slider").value = fontSize;
     document.body.classList.toggle("no-glitch", !settings.glitch);
+    setSnow(settings.snow);
 }
 
 function loadNavbar(logoPath, indexPath) {
@@ -89,6 +95,12 @@ function loadNavbar(logoPath, indexPath) {
                                 Глитч-эффекты
                             </label>
                         </div>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" id="snow-checkbox" ${settings.snow ? "checked" : ""} onchange="changeSetting('snow', this.checked)">
+                                Снег
+                            </label>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -118,6 +130,8 @@ function changeSetting(type, value) {
         document.getElementById("font-size-slider").disabled = value;
     } else if (type === "glitch") {
         settings.glitch = value;
+    } else if (type === "snow") {
+        settings.snow = value;
     }
 
     saveSettings(settings);
@@ -164,6 +178,7 @@ function copyText(text) {
     .then(() => alert(`Скопировано: "${text}"`));
 }
 
+// Глитч
 function playGlitchIntro(duration = 600) {
     if (!loadSettings().glitch) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -245,4 +260,67 @@ function playGlitchIntro(duration = 600) {
     }
 
     requestAnimationFrame(frame);
+}
+
+// Снег
+let snowCanvas = null;
+let snowRAF = null;
+let snowResize = null;
+let snowFlakes = [];
+
+function newFlake(anywhere) {
+    return {
+        x: Math.random() * innerWidth,
+        y: anywhere ? Math.random() * innerHeight : -10,
+        r: 1 + Math.random() * 3,
+        speed: 0.5 + Math.random() * 1.5,
+        phase: Math.random() * Math.PI * 2
+    };
+}
+
+function startSnow() {
+    snowCanvas = document.createElement("canvas");
+    snowCanvas.style.cssText = "position: fixed; inset: 0; pointer-events: none; z-index: 999;";
+    document.body.appendChild(snowCanvas);
+
+    const ctx = snowCanvas.getContext("2d");
+    snowResize = () => {
+        snowCanvas.width = innerWidth;
+        snowCanvas.height = innerHeight;
+    };
+    snowResize();
+    window.addEventListener("resize", snowResize);
+
+    snowFlakes = Array.from({ length: 150 }, () => newFlake(true));
+
+    function frame() {
+        ctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        ctx.fillStyle = "white";
+
+        snowFlakes.forEach(f => {
+            f.y += f.speed;
+            f.x += Math.sin(f.y * 0.01 + f.phase) * 0.5;
+            if (f.y > snowCanvas.height) Object.assign(f, newFlake(false));
+
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        snowRAF = requestAnimationFrame(frame);
+    }
+
+    frame();
+}
+
+function stopSnow() {
+    cancelAnimationFrame(snowRAF);
+    window.removeEventListener("resize", snowResize);
+    snowCanvas.remove();
+    snowCanvas = null;
+}
+
+function setSnow(on) {
+    if (on && !snowCanvas) startSnow();
+    if (!on && snowCanvas) stopSnow();
 }
