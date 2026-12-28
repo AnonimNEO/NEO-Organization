@@ -527,6 +527,17 @@ body.dark-theme .social-links a:hover {
     animation: glitch-weak 0.5s steps(2) infinite;
 }*/
 
+.media-section h2 {
+    scroll-margin-top: 100px;
+    margin-top: var(--spacing-xl);
+    margin-bottom: var(--spacing-md);
+}
+
+.media-section ul ul {
+    margin-top: var(--spacing-sm);
+    margin-left: var(--spacing-xl);
+}
+
 @media (max-width: 600px) {
     :root {
         --spacing-xl: 20px;
