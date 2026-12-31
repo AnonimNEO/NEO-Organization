@@ -150,7 +150,7 @@ window.addEventListener("resize", () => {
 document.getElementById("footer-container").innerHTML = `
     <footer class="footer">
         <div class="footer-content">
-            <div class="copyleft">Copyleft NEO Organization 🄯 2022 - 2026 (NEON Life, Mini Life и operawifi.mini.net.win - являются неактуальными названиями.)</div>
+            <div class="copyleft">Copyleft NEO Organization 🄯 2022 - 2027 (NEON Life, Mini Life и operawifi.mini.net.win - являются неактуальными названиями.)</div>
             <div class="social-links">
                 <a href="https://github.com/AnonimNEO" title="GitHub" target="_blank">🄯</a>
                 <a href="https://codeberg./AnonimNEO" title="Codeberg" target="_blank">🄯</a>
